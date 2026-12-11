@@ -3,3 +3,5 @@ In-process ES module API, not upstream SDK or HTTP. Register provider ID to obta
 
 ## Native transport (Island Plus patched host)
 Use existing SDK `island.setView("main", {active:false, satellite:{version:1, activities:[...]}})`. The optional envelope replaces the module's satellite list; empty clears. Max 8 per module, strict activity validation, scoped by registered module identity. Stock host ignores satellite field. The primary slot stays governed by existing active/compact behavior. Native host displays activities only for enabled modules; expiry enforced by renderer. No HTTP transport yet.
+
+Native UI adds local dismissal and five-minute snooze for a module/activity key. These are display-layer actions only; the provider is not called and suppression clears when its activity is removed or the app restarts. Native hit testing distinguishes satellite controls from primary hover.
