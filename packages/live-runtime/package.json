@@ -1,0 +1,10 @@
+{
+  "name": "@island-plus/live-runtime",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": "./index.mjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

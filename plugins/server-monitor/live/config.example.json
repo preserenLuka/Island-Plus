@@ -1,0 +1,12 @@
+{
+  "intervalMs": 30000,
+  "showHealthy": false,
+  "targets": [
+    {
+      "id": "home-server",
+      "name": "Home server",
+      "url": "http://127.0.0.1:8080/health",
+      "timeoutMs": 5000
+    }
+  ]
+}

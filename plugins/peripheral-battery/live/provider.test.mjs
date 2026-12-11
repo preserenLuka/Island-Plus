@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {batteryActivities,read} from './index.mjs';
+test('real battery semantics without Windows dependency',async()=>{assert.equal(batteryActivities({EstimatedChargeRemaining:9},{} )[0].severity,'critical');assert.deepEqual(batteryActivities({EstimatedChargeRemaining:255},{}),[]);assert.deepEqual(batteryActivities({EstimatedChargeRemaining:75},{}),[]);assert.equal((await read({showHealthy:true},{query:async()=>({EstimatedChargeRemaining:85})}))[0].progress,85);});

@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {read} from './index.mjs';
+test('file-based progress and completion',async()=>{const c={files:[{id:'x',name:'X',path:'x',expectedBytes:100}]};const st=n=>async()=>({size:n,isFile:()=>true});assert.equal((await read(c,{statFile:st(25)}))[0].progress,25);assert.deepEqual(await read(c,{statFile:st(100)}),[]);assert.deepEqual(await read(c,{statFile:async()=>{throw Object.assign(Error(),{code:'ENOENT'})}}),[]);});

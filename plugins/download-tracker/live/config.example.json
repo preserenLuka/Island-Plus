@@ -1,0 +1,12 @@
+{
+  "intervalMs": 3000,
+  "hideCompleted": true,
+  "files": [
+    {
+      "id": "download",
+      "name": "Example download",
+      "path": "C:\\Users\\YOUR_NAME\\Downloads\\example.zip.part",
+      "expectedBytes": 1000000000
+    }
+  ]
+}
