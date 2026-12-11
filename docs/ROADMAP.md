@@ -20,3 +20,5 @@ Phase 4 initial external API: authenticated opt-in localhost satellite snapshots
 Live connector prototypes added for HTTP health, known-size file downloads, Windows system battery and existing PresentMon CSV. Native packaging/configuration of real connectors and actual peripheral battery remain pending, as do end-to-end real-data tests.
 
 Native live Bluetooth audio battery plugin added using existing watcher and narrow provider permission; supported headset testing pending. Other peripherals still need device-specific integration.
+
+Packaging: individual upstream-compatible ZIPs and generated SHA-256 catalog staged as CI artifacts, not a published marketplace source. Windows artifact includes live connector source and test checklist. End-to-end desktop tests and a production release still pending.
