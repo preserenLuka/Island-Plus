@@ -6,8 +6,8 @@ import type {ModuleEntry} from '../core/types';
 import {useTauriEvent} from '../core/bridge';
 import type {Direction} from './SatelliteSettings';
 const WIDTH=140,GAP=8,SNOOZE_MS=5*60_000;
-type Props={visible:boolean;entries:ModuleEntry[];shell:RefObject<HTMLDivElement|null>;x:MotionValue<number>;scaleX:MotionValue<number>;skewX:MotionValue<number>;leftReserved:number;rightReserved:number;direction:Direction;max:number;onOpen:(id:string)=>void};
-export function SatelliteRow({visible,entries,shell,x,scaleX,skewX,leftReserved,rightReserved,direction,max,onOpen}:Props){
+type Props={visible:boolean;anchor:string;entries:ModuleEntry[];shell:RefObject<HTMLDivElement|null>;x:MotionValue<number>;scaleX:MotionValue<number>;skewX:MotionValue<number>;leftReserved:number;rightReserved:number;direction:Direction;max:number;onOpen:(id:string)=>void};
+export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftReserved,rightReserved,direction,max,onOpen}:Props){
  const [clock,setClock]=useState(Date.now);
  const [opened,setOpened]=useState<string|null>(null);
  const [suppressed,setSuppressed]=useState<Record<string,number>>({});
@@ -37,7 +37,7 @@ export function SatelliteRow({visible,entries,shell,x,scaleX,skewX,leftReserved,
   return()=>{window.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',escape);};
  },[]);
  const active=all.filter(a=>!(suppressed[a.key]>now));
- const [space,setSpace]=useState({left:0,right:0});
+ const [space,setSpace]=useState({left:0,right:0,below:true});
  const hasActivities=visible&&active.length>0;
  useLayoutEffect(()=>{
   const el=shell.current;
@@ -50,15 +50,15 @@ export function SatelliteRow({visible,entries,shell,x,scaleX,skewX,leftReserved,
    const left=Math.max(0,rect.left/scale-leftReserved-GAP);
    const right=Math.max(0,(window.innerWidth-rect.right)/scale-rightReserved-GAP);
    const capacity=(n:number)=>Math.floor((n+GAP)/(WIDTH+GAP));
-   const a=capacity(left),b=capacity(right);
-   setSpace(old=>old.left===a&&old.right===b?old:{left:a,right:b});
+   const a=capacity(left),b=capacity(right),below=window.innerHeight-rect.bottom>=230;
+   setSpace(old=>old.left===a&&old.right===b&&old.below===below?old:{left:a,right:b,below});
   };
   const schedule=()=>{if(!raf)raf=requestAnimationFrame(measure);};
   const observer=new ResizeObserver(schedule);observer.observe(el);
   const subscriptions=[x.on('change',schedule),scaleX.on('change',schedule),skewX.on('change',schedule)];
   window.addEventListener('resize',schedule);measure();
   return()=>{observer.disconnect();subscriptions.forEach(off=>off());window.removeEventListener('resize',schedule);cancelAnimationFrame(raf);};
- },[shell,x,scaleX,skewX,leftReserved,rightReserved,hasActivities]);
+ },[shell,x,scaleX,skewX,leftReserved,rightReserved,hasActivities,anchor]);
  const result=layout(active,{left:space.left*(WIDTH+GAP),right:space.right*(WIDTH+GAP),max,width:WIDTH,gap:GAP,direction});
  const shown=JSON.stringify([...result.left,...result.right].map(a=>a.key));
  useEffect(()=>{const keys=new Set<string>(JSON.parse(shown));setOpened(old=>old&&keys.has(old)?old:null);},[shown]);
@@ -78,7 +78,8 @@ export function SatelliteRow({visible,entries,shell,x,scaleX,skewX,leftReserved,
   </motion.button>
   {opened===a.key&&<motion.section data-hit data-satellite data-no-drag
    initial={{opacity:0,y:-4}} animate={{opacity:1,y:0}} transition={{duration:0.12}}
-   className="pointer-events-auto absolute top-[42px] left-0 z-10 flex w-full flex-col gap-2 rounded-xl bg-island p-2 text-xs shadow-lg"
+   style={space.below?{top:42}:{bottom:42}}
+   className="pointer-events-auto absolute left-0 z-10 flex w-full flex-col gap-2 rounded-xl bg-island p-2 text-xs shadow-lg"
    onClick={e=>e.stopPropagation()} aria-label={a.title+' details'}>
    <strong className="break-words">{a.title}</strong>
    <div className="max-h-28 overflow-auto break-words">{a.detail||'No additional details.'}</div>
