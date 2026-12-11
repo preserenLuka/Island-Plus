@@ -1,0 +1,1 @@
+export const id="peripheral-battery",name="Peripheral Battery";export function publish(api,step=0){api.upsert({id:'demo',title:"Battery"+' '+Math.max(1,12-step)+'%',detail:"Simulated device battery",priority:70,severity:"warning",simulated:true});}

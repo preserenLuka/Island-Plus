@@ -1,0 +1,1 @@
+export const id="download-tracker",name="Download Tracker";export function publish(api,step=0){api.upsert({id:'demo',title:"Download",detail:"Simulated game download",priority:50,severity:"info",simulated:true,progress:Math.min(100,68+step*4)});}

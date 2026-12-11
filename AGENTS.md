@@ -1,0 +1,2 @@
+# Agent instructions
+Read docs/ARCHITECTURE.md and docs/ROADMAP.md. Preserve upstream primary island, permissions, paid features and external plugin support. Never invent upstream SDK methods. Keep providers independent under plugins/. Use temporary feature branches. Run npm test. Label simulated data. Windows acceptance requires actual Windows testing. Voxora and YouTube Music Autoplay remain external.

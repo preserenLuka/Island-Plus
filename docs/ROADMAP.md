@@ -1,0 +1,8 @@
+# Roadmap
+0. Initial upstream source review complete; baseline Windows build, local API and permissions audit pending.
+1. Portable activity store, independent simulated server/download/battery/performance providers, browser harness, toggles, layout, tests. Next integrate actual upstream Island, preserve primary, verify hit rectangles, geometry, animations, expanded views and monitor bounds.
+2. Desktop edit mode, multi-monitor drag, snapping, DPI, persistence, permitted appearance, live preview, import/export, optional OLED dimming.
+3. Borderless/windowed overlay, click-through, no focus stealing, foreground profiles with debounce; no injection/hooks or anti-cheat bypass; exclusive fullscreen not guaranteed.
+4. Stabilize API, authenticated local transport, native packaging and unified plugin management; real PresentMon, server, download and battery providers; later Medal, Tasks, Codex, Epic account switching, GitHub, Discord. External Voxora and YouTube Music Autoplay.
+5. Diagnostics, benchmark versus upstream, Windows tests, releases, upstream PR.
+Do not mark Windows milestone complete without Windows acceptance tests.

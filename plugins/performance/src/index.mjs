@@ -1,0 +1,1 @@
+export const id="performance",name="Performance";export function publish(api,step=0){api.upsert({id:'demo',title:"FPS warning"+' '+Math.max(1,184-step*5),detail:"Simulated frametime warning",priority:80,severity:"warning",simulated:true});}
