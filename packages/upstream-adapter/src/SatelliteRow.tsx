@@ -1,20 +1,20 @@
 import {motion,type MotionValue} from 'motion/react';
 import {useEffect,useLayoutEffect,useState,type RefObject} from 'react';
 import {layout} from './core/index.mjs';
-import {collectSatellites,type SatelliteEntry} from './wire.mjs';
+import {mergeExternal,type SatelliteEntry,type ExternalActivity} from './wire.mjs';
 import type {ModuleEntry} from '../core/types';
 import {useTauriEvent} from '../core/bridge';
 import type {Direction} from './SatelliteSettings';
 import type {Severity} from './GamingProfiles';
 const severityRank={info:0,warning:1,critical:2};
 const WIDTH=140,GAP=8,SNOOZE_MS=5*60_000;
-type Props={visible:boolean;anchor:string;entries:ModuleEntry[];shell:RefObject<HTMLDivElement|null>;x:MotionValue<number>;scaleX:MotionValue<number>;skewX:MotionValue<number>;leftReserved:number;rightReserved:number;direction:Direction;max:number;minimumSeverity:Severity;onOpen:(id:string)=>void};
-export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftReserved,rightReserved,direction,max,minimumSeverity,onOpen}:Props){
+type Props={visible:boolean;anchor:string;entries:ModuleEntry[];external:ExternalActivity[];shell:RefObject<HTMLDivElement|null>;x:MotionValue<number>;scaleX:MotionValue<number>;skewX:MotionValue<number>;leftReserved:number;rightReserved:number;direction:Direction;max:number;minimumSeverity:Severity;onOpen:(id:string)=>void};
+export function SatelliteRow({visible,anchor,entries,external,shell,x,scaleX,skewX,leftReserved,rightReserved,direction,max,minimumSeverity,onOpen}:Props){
  const [clock,setClock]=useState(Date.now);
  const [opened,setOpened]=useState<string|null>(null);
  const [suppressed,setSuppressed]=useState<Record<string,number>>({});
  const now=Math.max(clock,Date.now());
- const all=collectSatellites(entries,now);
+ const all=mergeExternal(entries,external,now);
  const allKeys=JSON.stringify(all.map(a=>a.key).sort());
  useEffect(()=>{
   const keys=new Set<string>(JSON.parse(allKeys));
@@ -87,7 +87,7 @@ export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftRe
    <div className="max-h-28 overflow-auto break-words">{a.detail||'No additional details.'}</div>
    {a.progress!==undefined&&<progress className="w-full" max={100} value={a.progress}/>}
    {a.simulated&&<small>Simulated data</small>}
-   <button type="button" className="rounded bg-white/10 p-1" onClick={()=>{setOpened(null);onOpen(a.moduleId);}}>Open plugin</button>
+   {a.moduleId&&<button type="button" className="rounded bg-white/10 p-1" onClick={()=>{setOpened(null);onOpen(a.moduleId);}}>Open plugin</button>}
    <button type="button" className="rounded bg-white/10 p-1" onClick={()=>suppress(a.key,Date.now()+SNOOZE_MS)}>Snooze 5 min</button>
    <button type="button" className="rounded bg-white/10 p-1" onClick={()=>suppress(a.key,Infinity)}>Dismiss</button>
   </motion.section>}
