@@ -1,0 +1,6 @@
+{
+  "intervalMs": 30000,
+  "warningAt": 20,
+  "criticalAt": 10,
+  "showHealthy": false
+}

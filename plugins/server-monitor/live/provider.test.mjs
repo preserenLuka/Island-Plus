@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {read,validateConfig} from './index.mjs';
+const config={targets:[{id:'home',name:'Home',url:'https://example.com/health'}]};
+test('HTTP health and failure',async()=>{validateConfig(config);assert.deepEqual(await read(config,{fetcher:async()=>({status:200})}),[]);assert.equal((await read(config,{fetcher:async()=>({status:503})}))[0].severity,'critical');assert.equal((await read(config,{fetcher:async()=>{throw Error('down')}}))[0].severity,'critical');assert.throws(()=>validateConfig({targets:[{id:'x',name:'x',url:'file:///tmp/x'}]}));});
