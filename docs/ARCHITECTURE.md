@@ -1,0 +1,8 @@
+# Architecture
+Reviewed upstream 0.6.3 at [918a6ca](https://github.com/HeyyCzer/windows-dynamic-island/tree/918a6cafb63d49e316bb3f38fec6ba2cd829bab3). React/TypeScript, Rust/Tauri 2, Bun/Vite. SDK 1.0 setView provides priority-based compact slot and ambient glyph. Bubbles.tsx renders multiple left ambient glyphs and one right secondary icon. useIslandController selects two busiest modules. window.rs uses a 640 logical-pixel top strip with hit rectangles and focus protection. Existing drag is horizontal.
+
+Decision: portable core and providers with a minimal upstream host adapter to be integrated via upstream PR or a maintained fork retaining history. Standard plugin SDK alone does not expose all required placement and independent activity controls. Browser demo is a harness only. Native integration pending. Preserve existing primary selection, media, animations, themes and third-party plugins. Reuse existing plugin manager where possible.
+
+Upstream GPL-3.0-or-later and NOTICE section 7(b): retain LICENSE, NOTICE, source headers and visible Original by HeyyCzer attribution with link in derivative builds. No Store entitlement bypass. Store compatibility unverified. No upstream code copied into this prototype. New prototype code intended GPL-3.0-or-later. Full license text included if obtained from upstream.
+
+Workspace: packages/satellite-api, packages/core, plugins/*, apps/demo. Native packages must ultimately follow upstream plugin.json, locale, permission and packaging rules. Internal manifests are not upstream manifests. External providers eventually use authenticated localhost-only interface with validated data and scoped identity; no arbitrary HTML or JS. Voxora and YouTube Music Autoplay remain independent.

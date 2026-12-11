@@ -1,0 +1,9 @@
+{
+  "name": "@island-plus/core",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "@island-plus/satellite-api": "1.0.0"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "server-monitor",
+  "name": "Server Monitor",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "simulated": true
+}

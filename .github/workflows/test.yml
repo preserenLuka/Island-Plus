@@ -1,0 +1,25 @@
+name: Satellite foundation tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - name: Check JavaScript syntax
+        run: find apps packages plugins -name '*.mjs' -print0 | xargs -0 -n1 node --check
+      - name: Smoke test local demo
+        run: |
+          node apps/demo/server.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ | grep 'Primary Island (mock)'
+          curl -fsS http://127.0.0.1:4173/apps/demo/app.mjs >/dev/null
+          curl -fsS http://127.0.0.1:4173/packages/core/index.mjs >/dev/null

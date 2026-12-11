@@ -1,0 +1,1 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {publish} from '../src/index.mjs';test('publishes stable simulated activity',()=>{let a;publish({upsert:x=>a=x},1);assert.equal(a.id,'demo');assert.equal(a.simulated,true);});

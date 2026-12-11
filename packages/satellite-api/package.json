@@ -1,0 +1,6 @@
+{
+  "name": "@island-plus/satellite-api",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./index.mjs"
+}

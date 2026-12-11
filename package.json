@@ -1,0 +1,16 @@
+{
+  "name": "island-plus",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "license": "GPL-3.0-or-later",
+  "workspaces": [
+    "packages/*",
+    "plugins/*"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "dev": "node apps/demo/server.mjs",
+    "build": "node --test"
+  }
+}

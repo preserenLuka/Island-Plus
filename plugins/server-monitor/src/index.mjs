@@ -1,0 +1,1 @@
+export const id="server-monitor",name="Server Monitor";export function publish(api,step=0){api.upsert({id:'demo',title:"Server offline",detail:"Simulated service failure",priority:90,severity:"critical",simulated:true});}
