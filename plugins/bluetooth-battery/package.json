@@ -1,0 +1,10 @@
+{
+  "name": "@island-plus/bluetooth-battery",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "build": "node ../../scripts/build-native-plugins.mjs bluetooth-battery"
+  }
+}

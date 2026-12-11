@@ -18,3 +18,5 @@ Phase 3 initial profile implementation: foreground executable matching, click-th
 Phase 4 initial external API: authenticated opt-in localhost satellite snapshots, per-provider tokens and limits, expiration and native rendering. Actual end-to-end Windows client test and published plugin catalog remain pending.
 
 Live connector prototypes added for HTTP health, known-size file downloads, Windows system battery and existing PresentMon CSV. Native packaging/configuration of real connectors and actual peripheral battery remain pending, as do end-to-end real-data tests.
+
+Native live Bluetooth audio battery plugin added using existing watcher and narrow provider permission; supported headset testing pending. Other peripherals still need device-specific integration.
