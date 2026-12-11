@@ -8,3 +8,5 @@
 Do not mark Windows milestone complete without Windows acceptance tests.
 
 Native adapter and package generator are implemented on the integration branch; frontend CI and Windows acceptance are separate gates. Independent expanded satellites, native actions and visibility while expanded remain pending.
+
+Independent detail panels, local snooze/dismiss and native hover separation implemented in the interaction adapter; Windows CI and real-device validation are separate gates. Next: desktop position editor, safe gaming/profile integration and API lifecycle hardening.

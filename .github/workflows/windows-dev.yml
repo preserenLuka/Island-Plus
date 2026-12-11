@@ -1,0 +1,66 @@
+name: Windows development build
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: HeyyCzer/windows-dynamic-island
+          ref: 918a6cafb63d49e316bb3f38fec6ba2cd829bab3
+          path: upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - name: Apply patch and build providers
+        shell: bash
+        run: |
+          node packages/upstream-adapter/apply.mjs upstream
+          node scripts/build-native-plugins.mjs
+      - name: Install pinned Rust
+        working-directory: upstream/src-tauri
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: upstream/src-tauri -> target
+      - name: Build frontend
+        working-directory: upstream
+        shell: bash
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Rust library tests
+        working-directory: upstream/src-tauri
+        run: cargo test --locked --lib
+      - name: Build unsigned portable dev executable
+        working-directory: upstream
+        shell: bash
+        run: bun tauri build --debug --no-bundle --config '{"identifier":"com.preserenluka.islandplus.dev","productName":"Island Plus Dev","bundle":{"createUpdaterArtifacts":false}}'
+      - name: Prepare development artifact
+        shell: bash
+        run: |
+          mkdir -p dev-artifact/plugins
+          cp upstream/src-tauri/target/debug/dynamic-island.exe dev-artifact/Island-Plus-Dev.exe
+          touch dev-artifact/.portable
+          for plugin in plugins/*/dist; do
+            name="$(basename "$(dirname "$plugin")")"
+            mkdir -p "dev-artifact/plugins/$name"
+            cp -R "$plugin/." "dev-artifact/plugins/$name/"
+          done
+          cp LICENSE NOTICE docs/NATIVE_INTEGRATION.md dev-artifact/
+          git -C upstream add -N src src-tauri packages/plugin-sdk
+          git -C upstream diff --binary > dev-artifact/upstream.patch
+          printf 'Island Plus source: https://github.com/preserenLuka/Island-Plus/tree/%s\nUpstream source: https://github.com/HeyyCzer/windows-dynamic-island/tree/918a6cafb63d49e316bb3f38fec6ba2cd829bab3\n' "$GITHUB_SHA" > dev-artifact/SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Island-Plus-Windows-Dev
+          path: dev-artifact/
+          include-hidden-files: true
+          if-no-files-found: error
