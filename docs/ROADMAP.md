@@ -1,26 +1,20 @@
-# Roadmap
-0. Initial upstream source review complete; baseline Windows build, local API and permissions audit pending.
-1. Portable activity store, independent simulated server/download/battery/performance providers, browser harness, toggles, layout, tests. Next integrate actual upstream Island, preserve primary, verify hit rectangles, geometry, animations, expanded views and monitor bounds.
-2. Desktop edit mode, multi-monitor drag, snapping, DPI, persistence, permitted appearance, live preview, import/export, optional OLED dimming.
-3. Borderless/windowed overlay, click-through, no focus stealing, foreground profiles with debounce; no injection/hooks or anti-cheat bypass; exclusive fullscreen not guaranteed.
-4. Stabilize API, authenticated local transport, native packaging and unified plugin management; real PresentMon, server, download and battery providers; later Medal, Tasks, Codex, Epic account switching, GitHub, Discord. External Voxora and YouTube Music Autoplay.
-5. Diagnostics, benchmark versus upstream, Windows tests, releases, upstream PR.
-Do not mark Windows milestone complete without Windows acceptance tests.
+# Development roadmap
 
-Native adapter and package generator are implemented on the integration branch; frontend CI and Windows acceptance are separate gates. Independent expanded satellites, native actions and visibility while expanded remain pending.
+Status distinguishes code implementation from automated build verification and real-device acceptance. Consult GitHub Actions for the exact commit; no milestone is production-complete without Windows acceptance.
 
-Independent detail panels, local snooze/dismiss and native hover separation implemented in the interaction adapter; Windows CI and real-device validation are separate gates. Next: desktop position editor, safe gaming/profile integration and API lifecycle hardening.
+| Phase | Implemented | Remaining |
+|---|---|---|
+| 0. Upstream | Pinned source/SDK, permissions, native hit-test and GPL/NOTICE review | Upstream review/PR, future-version adapter maintenance |
+| 1. Satellites | Shared API/store/layout, native row, independent details, snooze/dismiss, module toggle, browser harness, four simulated packages | Real desktop interaction, focus/DPI/edge/third-party regression testing; visibility alongside expanded primary and richer provider actions |
+| 2. Position and appearance | Selected-monitor free-position editor, snapping, guides, persistence, size/gap/radius/text/opacity, progress modes, motion toggle, visual preview, optional dimming, JSON satellite preference transfer | Cross-monitor drag, per-monitor coordinates, hotkey, native resource/visual tests; no guarantee of OLED burn-in protection |
+| 3. Gaming | Opt-in foreground executable profiles, click-through, opacity, max bubbles, severity, conservative borderless heuristic | Actual game/focus tests, per-profile position/provider filters, performance comparisons; no exclusive fullscreen or anti-cheat guarantee |
+| 4. Ecosystem | Authenticated external snapshot API, token/size/rate/TTL bounds, four live connectors, native Bluetooth audio battery, independent packages/catalog artifacts | Actual endpoint/hardware tests, native manager for real collectors, automatic launcher/browser downloads, direct frame capture integration, USB/BLE peripheral support, published catalog |
+| 5. Integrations and polish | Windows development CI and acceptance checklist | Medal, Tasks, Codex, Epic account switching, GitHub, Discord integrations; diagnostics, profiling, production releases, upstream maintenance |
 
-Phase 2 prototype: optional native free position, normalized position math, direct desktop editor, snapping and guides; selected-monitor support only. Cross-monitor drag, hotkey, appearance extensions, performance and Windows testing remain pending.
+Voxora and YouTube Music Autoplay remain independent external projects. Do not copy their implementation into this monorepo. Use the external API or optional native envelope only when the project chooses to integrate.
 
-Phase 3 initial profile implementation: foreground executable matching, click-through, borderless opt-in with conservative fullscreen guard, opacity and severity/max-bubble rules. Remaining profile fields, game acceptance and performance benchmarks pending.
-
-Phase 4 initial external API: authenticated opt-in localhost satellite snapshots, per-provider tokens and limits, expiration and native rendering. Actual end-to-end Windows client test and published plugin catalog remain pending.
-
-Live connector prototypes added for HTTP health, known-size file downloads, Windows system battery and existing PresentMon CSV. Native packaging/configuration of real connectors and actual peripheral battery remain pending, as do end-to-end real-data tests.
-
-Native live Bluetooth audio battery plugin added using existing watcher and narrow provider permission; supported headset testing pending. Other peripherals still need device-specific integration.
-
-Packaging: individual upstream-compatible ZIPs and generated SHA-256 catalog staged as CI artifacts, not a published marketplace source. Windows artifact includes live connector source and test checklist. End-to-end desktop tests and a production release still pending.
-
-Satellite appearance: bounded size/gap/radius/text/opacity, progress style, motion toggle, live settings preview, optional dimming for unchanged info activities, JSON import/export of satellite preferences only. Primary Island retains upstream appearance. Actual DPI/visibility acceptance pending.
+Priority for the next acceptance cycle:
+1. Baseline native interaction, positioning and click-through.
+2. Game safety and performance on actual hardware.
+3. Live connectors against known real sources and Bluetooth readings.
+4. Resolve observed bugs before adding remaining integrations or distributing a production installer.

@@ -1,15 +1,29 @@
 # Island Plus
 
-Experimental modular extension for [Windows Dynamic Island](https://github.com/HeyyCzer/windows-dynamic-island). Original by [HeyyCzer](https://github.com/HeyyCzer).
+Experimental modular extension of [Island for Windows](https://github.com/HeyyCzer/windows-dynamic-island). Original by [HeyyCzer](https://github.com/HeyyCzer). GPL-3.0-or-later; see LICENSE and NOTICE.
 
-Status: development; not an installable Windows extension yet.
+## Status
 
-Island Plus preserves the upstream primary island and aims to add independent satellite activities, positioning, profiles and optional first-party plugins. See docs/ARCHITECTURE.md and docs/ROADMAP.md on the development branch.
+Island Plus adds independent satellite activities beside the existing primary Island. The native host adapter is applied to a pinned upstream checkout; it is not a stock SDK-only plugin. Windows development builds and automated tests exist, but real-device acceptance, production releases and Store compatibility remain pending.
 
-Voxora and YouTube Music Autoplay remain independent external projects. External third-party plugins remain supported.
+## Try it
 
-## Development demo
-Requires Node.js 20+. Run `npm test` and `npm run dev`, then open http://127.0.0.1:4173. This is a simulated browser harness, not a Windows overlay.
+1. Open [GitHub Actions](https://github.com/preserenLuka/Island-Plus/actions) and select a successful **Windows development build** for the desired commit.
+2. Download the `Island-Plus-Windows-Dev` artifact. Extract the whole ZIP to a new folder. It is unsigned experimental software, not an installer; keep the original Island closed while testing.
+3. Launch `Island-Plus-Dev.exe`. Load each desired native plugin folder separately via Settings → Plugins → Installed → Developer mode. Simulations are explicitly labeled.
+4. Follow [Windows acceptance](docs/WINDOWS_ACCEPTANCE.md). Do not override security policy to run the test build.
 
-## Native integration (experimental)
-See [docs/NATIVE_INTEGRATION.md](docs/NATIVE_INTEGRATION.md) for the pinned upstream adapter, Windows build and individually loadable simulated plugins.
+## Development
+
+Requires Node.js 20+. Run `npm test` and `npm run dev` for the simulated browser harness at http://127.0.0.1:4173. The harness is not a Windows overlay.
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Native integration and build](docs/NATIVE_INTEGRATION.md)
+- [Satellite Activity API v1](docs/SATELLITE_API.md)
+- [External API](docs/EXTERNAL_API.md)
+- [Live providers](docs/LIVE_PROVIDERS.md)
+- [Position editor](docs/POSITION_EDITOR.md)
+- [Gaming profiles](docs/GAMING_PROFILES.md)
+- [Roadmap](docs/ROADMAP.md)
+
+Voxora and YouTube Music Autoplay remain separate external projects. Existing third-party plugins keep their upstream compatibility path. No marketplace source is published yet.
