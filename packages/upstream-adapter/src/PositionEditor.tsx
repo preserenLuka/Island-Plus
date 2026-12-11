@@ -10,7 +10,7 @@ export function PositionSettings({values}:{values:Record<string,unknown>}){
   <strong>Island Plus free positioning (experimental)</strong>
   <label className="flex justify-between gap-3">Enable free positioning <input type="checkbox" checked={enabled} disabled={taskbar} onChange={e=>setSetting(ENABLE,e.currentTarget.checked)}/></label>
   <label className="flex justify-between gap-3">Snap to edges and center <input type="checkbox" checked={values[SNAP]!==false} disabled={!enabled||taskbar} onChange={e=>setSetting(SNAP,e.currentTarget.checked)}/></label>
-  <div className="flex gap-2"><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(REQUEST,Date.now())}>Edit position on desktop</button><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(POSITION,DEFAULT_POSITION)}>Reset</button></div>
+  <div className="flex gap-2"><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(REQUEST,Date.now())}>Edit position on desktop</button><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(POSITION,DEFAULT_POSITION)}>Reset</button><button type="button" className="rounded bg-white/10 p-2" onClick={()=>setSetting(REQUEST,0)}>Cancel edit</button></div>
   <small>{taskbar?'Switch to top placement first.':'Drag the actual Island, then click Save or Cancel. Uses the selected monitor; the overlay must be visible. Cross-monitor dragging is not yet supported.'}</small>
  </section>;
 }
@@ -24,6 +24,7 @@ export function usePositionEditor(enabled:boolean,values:Record<string,unknown>)
  useEffect(()=>{const resize=()=>setViewport(viewSize());window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
  useEffect(()=>{
   if(!enabled){setDraft(null);return;}
+  if(request===0){setDraft(null);return;}
   if(typeof request!=='number'||request===lastRequest.current||Math.abs(Date.now()-request)>30_000)return;
   lastRequest.current=request;setDraft(readPosition(values[POSITION]));
  },[enabled,request,values]);
@@ -59,8 +60,10 @@ export function usePositionEditor(enabled:boolean,values:Record<string,unknown>)
  };
  return {enabled,editing,viewport,frame:(shape:Size)=>fitPosition(draft??saved,viewport,shape),down,move,up,save,cancel,reset:()=>setDraft({...DEFAULT_POSITION})};
 }
-export function PositionControls({editor,below}:{editor:ReturnType<typeof usePositionEditor>;below:boolean}){
- return <div data-hit data-satellite data-no-drag className="pointer-events-auto absolute z-50 flex w-[220px] -translate-x-1/2 left-1/2 flex-col gap-2 rounded-xl bg-island p-2 text-xs shadow-lg" style={below?{top:'calc(100% + 8px)'}:{bottom:'calc(100% + 8px)'}} onClick={e=>e.stopPropagation()}>
+export function PositionControls({editor,below,center,viewportWidth}:{editor:ReturnType<typeof usePositionEditor>;below:boolean;center:number;viewportWidth:number}){
+ const width=Math.min(220,Math.max(1,viewportWidth-24));
+ const offset=Math.min(viewportWidth-width/2-12,Math.max(width/2+12,center))-center;
+ return <div data-hit data-satellite data-no-drag className="pointer-events-auto absolute z-50 flex w-[220px] -translate-x-1/2 left-1/2 flex-col gap-2 rounded-xl bg-island p-2 text-xs shadow-lg" style={{width,left:'calc(50% + '+offset+'px)',...(below?{top:'calc(100% + 8px)'}:{bottom:'calc(100% + 8px)'})}} onClick={e=>e.stopPropagation()}>
   <strong>Position editor</strong><span>Drag the Island itself.</span>
   <div className="flex gap-1">{[['Save',editor.save],['Cancel',editor.cancel],['Reset',editor.reset]].map(([label,action])=><button type="button" key={String(label)} className="flex-1 rounded bg-white/10 px-2 py-1" onClick={()=>{if(typeof action==='function')action();}}>{String(label)}</button>)}</div>
  </div>;
