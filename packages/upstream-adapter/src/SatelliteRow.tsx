@@ -5,9 +5,11 @@ import {collectSatellites,type SatelliteEntry} from './wire.mjs';
 import type {ModuleEntry} from '../core/types';
 import {useTauriEvent} from '../core/bridge';
 import type {Direction} from './SatelliteSettings';
+import type {Severity} from './GamingProfiles';
+const severityRank={info:0,warning:1,critical:2};
 const WIDTH=140,GAP=8,SNOOZE_MS=5*60_000;
-type Props={visible:boolean;anchor:string;entries:ModuleEntry[];shell:RefObject<HTMLDivElement|null>;x:MotionValue<number>;scaleX:MotionValue<number>;skewX:MotionValue<number>;leftReserved:number;rightReserved:number;direction:Direction;max:number;onOpen:(id:string)=>void};
-export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftReserved,rightReserved,direction,max,onOpen}:Props){
+type Props={visible:boolean;anchor:string;entries:ModuleEntry[];shell:RefObject<HTMLDivElement|null>;x:MotionValue<number>;scaleX:MotionValue<number>;skewX:MotionValue<number>;leftReserved:number;rightReserved:number;direction:Direction;max:number;minimumSeverity:Severity;onOpen:(id:string)=>void};
+export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftReserved,rightReserved,direction,max,minimumSeverity,onOpen}:Props){
  const [clock,setClock]=useState(Date.now);
  const [opened,setOpened]=useState<string|null>(null);
  const [suppressed,setSuppressed]=useState<Record<string,number>>({});
@@ -36,9 +38,9 @@ export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftRe
   window.addEventListener('pointerdown',outside);window.addEventListener('keydown',escape);
   return()=>{window.removeEventListener('pointerdown',outside);window.removeEventListener('keydown',escape);};
  },[]);
- const active=all.filter(a=>!(suppressed[a.key]>now));
+ const active=all.filter(a=>!(suppressed[a.key]>now)&&severityRank[a.severity]>=severityRank[minimumSeverity]);
  const [space,setSpace]=useState({left:0,right:0,below:true});
- const hasActivities=visible&&active.length>0;
+ const hasActivities=visible&&max>0&&active.length>0;
  useLayoutEffect(()=>{
   const el=shell.current;
   if(!el||!hasActivities)return;
@@ -62,7 +64,7 @@ export function SatelliteRow({visible,anchor,entries,shell,x,scaleX,skewX,leftRe
  const result=layout(active,{left:space.left*(WIDTH+GAP),right:space.right*(WIDTH+GAP),max,width:WIDTH,gap:GAP,direction});
  const shown=JSON.stringify([...result.left,...result.right].map(a=>a.key));
  useEffect(()=>{const keys=new Set<string>(JSON.parse(shown));setOpened(old=>old&&keys.has(old)?old:null);},[shown]);
- if(!visible)return null;
+ if(!visible||max===0)return null;
  const suppress=(key:string,until:number)=>{setSuppressed(old=>({...old,[key]:until}));setOpened(null);};
  const render=(a:SatelliteEntry)=><div key={a.key} className="relative flex-none" style={{width:WIDTH}}>
   <motion.button type="button" data-hit data-satellite data-no-drag

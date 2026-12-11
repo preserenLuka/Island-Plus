@@ -12,3 +12,5 @@ Native adapter and package generator are implemented on the integration branch; 
 Independent detail panels, local snooze/dismiss and native hover separation implemented in the interaction adapter; Windows CI and real-device validation are separate gates. Next: desktop position editor, safe gaming/profile integration and API lifecycle hardening.
 
 Phase 2 prototype: optional native free position, normalized position math, direct desktop editor, snapping and guides; selected-monitor support only. Cross-monitor drag, hotkey, appearance extensions, performance and Windows testing remain pending.
+
+Phase 3 initial profile implementation: foreground executable matching, click-through, borderless opt-in with conservative fullscreen guard, opacity and severity/max-bubble rules. Remaining profile fields, game acceptance and performance benchmarks pending.
