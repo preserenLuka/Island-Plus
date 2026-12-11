@@ -1,0 +1,6 @@
+{
+  "enabled": false,
+  "warningAt": 20,
+  "criticalAt": 10,
+  "showHealthy": false
+}
