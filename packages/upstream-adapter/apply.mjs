@@ -89,7 +89,7 @@ await replace("src/core/useIslandController.ts","expanded: hover.open && !positi
 await replace("src/components/Island.tsx","import { usePositionEditor, PositionControls, PositionGuides } from \"../island-plus/PositionEditor\";","import { usePositionEditor, PositionControls, PositionGuides } from \"../island-plus/PositionEditor\";\nimport { useGamingProfile } from \"../island-plus/GamingProfiles\";");
 await replace("src/components/Island.tsx","const ctl = useIslandController(modules, {free:free.enabled,editing:free.editing});","const gaming = useGamingProfile();\n\tconst ctl = useIslandController(modules, {free:free.enabled,editing:free.editing,gaming});");
 await replace("src/components/Island.tsx","style={free.enabled ? {left:frame.x,top:frame.y-v.edge,right:'auto',bottom:'auto',width:0} : undefined}","style={{...(free.enabled ? {left:frame.x,top:frame.y-v.edge,right:'auto',bottom:'auto',width:0} : {}),opacity:gaming.profile ? gaming.profile.opacity/100 : 1}}");
-await replace("src/components/Island.tsx","max={satellitePrefs.max} onOpen={ctl.expand}","max={Math.min(satellitePrefs.max,gaming.profile?.maxBubbles??8)} minimumSeverity={gaming.profile?.minimumSeverity??'info'} onOpen={ctl.expand}");
+await replace("src/components/Island.tsx","max={satellitePrefs.max} onOpen={ctl.expand}","max={Math.min(satellitePrefs.max,gaming.profile?.maxBubbles??8)} minimumSeverity={gaming.profile?.minimumSeverity??'info'} appearance={satellitePrefs.appearance} onOpen={ctl.expand}");
 await replace("src/settings/pages/plugins/PluginsPage.tsx","import { SatelliteSettings } from \"../../../island-plus/SatelliteSettings\";","import { SatelliteSettings } from \"../../../island-plus/SatelliteSettings\";\nimport { GamingSettings } from \"../../../island-plus/GamingProfiles\";");
 await replace("src/settings/pages/plugins/PluginsPage.tsx","<SatelliteSettings values={values} />","<SatelliteSettings values={values} />\n\t\t\t<GamingSettings values={values} />");
 await add('src-tauri/src/island_plus_profiles.rs',resolve(here,'src','gaming.rs'));
@@ -114,7 +114,7 @@ await replace("src-tauri/src/providers/activities/bluetooth.rs","/// A paired au
 await replace("src-tauri/src/plugins/permissions.rs","pub const READABLE_PROVIDERS: &[&str] = &[\"music\", \"monitor\"];","pub const READABLE_PROVIDERS: &[&str] = &[\"music\", \"monitor\", \"island-plus-bluetooth-battery\"];");
 await replace("packages/plugin-sdk/cli.mjs","const PROVIDERS = [\"music\", \"monitor\"];","const PROVIDERS = [\"music\", \"monitor\", \"island-plus-bluetooth-battery\"];");
 await replace("packages/plugin-sdk/plugin.schema.json","\"provider:monitor\",","\"provider:monitor\",\n\t\t\t\t\t\t\t\"provider:island-plus-bluetooth-battery\",");
-for(const file of ['wire.mjs','wire.d.mts','SatelliteRow.tsx','SatelliteSettings.tsx','position.mjs','position.d.mts','PositionEditor.tsx','GamingProfiles.tsx'])await add('src/island-plus/'+file,resolve(here,'src',file));
+for(const file of ['wire.mjs','wire.d.mts','SatelliteRow.tsx','SatelliteSettings.tsx','position.mjs','position.d.mts','PositionEditor.tsx','GamingProfiles.tsx','preferences.mjs','preferences.d.mts'])await add('src/island-plus/'+file,resolve(here,'src',file));
 await add('src/island-plus/core/index.mjs',resolve(root,'packages/core/index.mjs'));
 await add('src/island-plus/core/index.d.mts',resolve(here,'src/core.d.mts'));
 await add('src/island-plus/satellite-api/index.mjs',resolve(root,'packages/satellite-api/index.mjs'));

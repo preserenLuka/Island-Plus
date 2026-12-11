@@ -25,3 +25,5 @@ Optional experimental positioning: [POSITION_EDITOR.md](POSITION_EDITOR.md). Kee
 
 ## Independent package artifacts
 Run `node scripts/package-native-plugins.mjs ../island-upstream` after applying the pinned adapter. It uses the upstream SDK CLI to stage packages and generate a hash-verified catalog under `dist/plugin-catalog`. CI exposes the catalog as an artifact; this is not a public marketplace source. The Windows artifact includes plugin directories, packaged catalog and live connectors. Use [WINDOWS_ACCEPTANCE.md](WINDOWS_ACCEPTANCE.md) for real-device verification.
+
+Satellite appearance controls in Installed include size, gap, corner radius, text, opacity, progress display, animation and optional unchanged-info dimming. JSON transfer contains only satellite visual settings, direction, enabled and count, no tokens or gaming profiles. Dimming is not OLED burn-in protection.

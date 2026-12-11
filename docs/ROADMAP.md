@@ -22,3 +22,5 @@ Live connector prototypes added for HTTP health, known-size file downloads, Wind
 Native live Bluetooth audio battery plugin added using existing watcher and narrow provider permission; supported headset testing pending. Other peripherals still need device-specific integration.
 
 Packaging: individual upstream-compatible ZIPs and generated SHA-256 catalog staged as CI artifacts, not a published marketplace source. Windows artifact includes live connector source and test checklist. End-to-end desktop tests and a production release still pending.
+
+Satellite appearance: bounded size/gap/radius/text/opacity, progress style, motion toggle, live settings preview, optional dimming for unchanged info activities, JSON import/export of satellite preferences only. Primary Island retains upstream appearance. Actual DPI/visibility acceptance pending.
