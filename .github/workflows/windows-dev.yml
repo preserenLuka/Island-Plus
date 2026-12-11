@@ -38,7 +38,7 @@ jobs:
           bun run build
       - name: Rust library tests
         working-directory: upstream/src-tauri
-        run: cargo test --locked --lib
+        run: cargo test --locked --lib -- --test-threads=1
       - name: Build unsigned portable dev executable
         working-directory: upstream
         shell: bash
