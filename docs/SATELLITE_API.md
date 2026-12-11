@@ -1,2 +1,5 @@
 # Satellite API v1 (prototype)
 In-process ES module API, not upstream SDK or HTTP. Register provider ID to obtain scoped upsert/remove functions. Activity IDs are unique per provider. Upsert replaces activity, preserves createdAt, updates updatedAt. Fields: id, title, detail, priority 0-100, severity info/warning/critical, optional progress 0-100, optional expiresAt epoch ms, simulated. Disable removes provider activities and rejects new writes. Snapshot prunes expired records and sorts by priority. Subscriptions, snooze, actions, stale detection, rate limits, authentication and transport pending. Do not expose directly over network.
+
+## Native transport (Island Plus patched host)
+Use existing SDK `island.setView("main", {active:false, satellite:{version:1, activities:[...]}})`. The optional envelope replaces the module's satellite list; empty clears. Max 8 per module, strict activity validation, scoped by registered module identity. Stock host ignores satellite field. The primary slot stays governed by existing active/compact behavior. Native host displays activities only for enabled modules; expiry enforced by renderer. No HTTP transport yet.

@@ -6,3 +6,5 @@
 4. Stabilize API, authenticated local transport, native packaging and unified plugin management; real PresentMon, server, download and battery providers; later Medal, Tasks, Codex, Epic account switching, GitHub, Discord. External Voxora and YouTube Music Autoplay.
 5. Diagnostics, benchmark versus upstream, Windows tests, releases, upstream PR.
 Do not mark Windows milestone complete without Windows acceptance tests.
+
+Native adapter and package generator are implemented on the integration branch; frontend CI and Windows acceptance are separate gates. Independent expanded satellites, native actions and visibility while expanded remain pending.

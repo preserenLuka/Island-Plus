@@ -1,0 +1,35 @@
+name: Upstream adapter
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: HeyyCzer/windows-dynamic-island
+          ref: 918a6cafb63d49e316bb3f38fec6ba2cd829bab3
+          path: upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+      - run: node packages/upstream-adapter/apply.mjs upstream
+      - run: node scripts/build-native-plugins.mjs
+      - name: Validate native plugin manifests
+        run: |
+          for plugin in plugins/*/dist; do
+            node upstream/packages/plugin-sdk/cli.mjs validate "$plugin"
+          done
+      - name: Build patched upstream frontend
+        working-directory: upstream
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Upstream geometry regression tests
+        working-directory: upstream
+        run: bun test src/components/island/geometry.test.ts src/components/island/tabWindow.test.ts

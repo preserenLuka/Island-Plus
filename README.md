@@ -10,3 +10,6 @@ Voxora and YouTube Music Autoplay remain independent external projects. External
 
 ## Development demo
 Requires Node.js 20+. Run `npm test` and `npm run dev`, then open http://127.0.0.1:4173. This is a simulated browser harness, not a Windows overlay.
+
+## Native integration (experimental)
+See [docs/NATIVE_INTEGRATION.md](docs/NATIVE_INTEGRATION.md) for the pinned upstream adapter, Windows build and individually loadable simulated plugins.
