@@ -93,6 +93,12 @@ await replace("src/components/Island.tsx","max={satellitePrefs.max} onOpen={ctl.
 await replace("src/settings/pages/plugins/PluginsPage.tsx","import { SatelliteSettings } from \"../../../island-plus/SatelliteSettings\";","import { SatelliteSettings } from \"../../../island-plus/SatelliteSettings\";\nimport { GamingSettings } from \"../../../island-plus/GamingProfiles\";");
 await replace("src/settings/pages/plugins/PluginsPage.tsx","<SatelliteSettings values={values} />","<SatelliteSettings values={values} />\n\t\t\t<GamingSettings values={values} />");
 await add('src-tauri/src/island_plus_profiles.rs',resolve(here,'src','gaming.rs'));
+await replace("src-tauri/src/lib.rs","mod island_plus_profiles;","mod island_plus_profiles;\nmod island_plus_external;");
+await replace("src-tauri/src/providers/activities/api.rs","    for mut req in server.incoming_requests() {\n        let mut body = String::new();","    let satellites = crate::island_plus_external::ExternalSatellites::from_env(activities.hub().clone());\n    for mut req in server.incoming_requests() {\n        if crate::island_plus_external::ExternalSatellites::is_route(&req) {\n            let (status, payload) = satellites.handle(&mut req, port);\n            respond(req, status, payload);\n            continue;\n        }\n        let mut body = String::new();");
+await replace("src/components/Island.tsx","import { useTauriEvent } from \"../core/bridge\";","import { useTauriEvent, useProvider } from \"../core/bridge\";\nimport type { ExternalSnapshot } from \"../island-plus/wire.mjs\";");
+await replace("src/components/Island.tsx","const gaming = useGamingProfile();","const gaming = useGamingProfile();\n\tconst externalSatellites = useProvider<ExternalSnapshot>('island-plus-satellites')?.activities ?? [];");
+await replace("src/components/Island.tsx","anchor={free.enabled ? frame.x+':'+frame.y : ''} entries={ctl.entries}","anchor={free.enabled ? frame.x+':'+frame.y : ''} entries={ctl.entries} external={externalSatellites}");
+await add('src-tauri/src/island_plus_external.rs',resolve(here,'src','external.rs'));
 for(const file of ['wire.mjs','wire.d.mts','SatelliteRow.tsx','SatelliteSettings.tsx','position.mjs','position.d.mts','PositionEditor.tsx','GamingProfiles.tsx'])await add('src/island-plus/'+file,resolve(here,'src',file));
 await add('src/island-plus/core/index.mjs',resolve(root,'packages/core/index.mjs'));
 await add('src/island-plus/core/index.d.mts',resolve(here,'src/core.d.mts'));

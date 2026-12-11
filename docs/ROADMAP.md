@@ -14,3 +14,5 @@ Independent detail panels, local snooze/dismiss and native hover separation impl
 Phase 2 prototype: optional native free position, normalized position math, direct desktop editor, snapping and guides; selected-monitor support only. Cross-monitor drag, hotkey, appearance extensions, performance and Windows testing remain pending.
 
 Phase 3 initial profile implementation: foreground executable matching, click-through, borderless opt-in with conservative fullscreen guard, opacity and severity/max-bubble rules. Remaining profile fields, game acceptance and performance benchmarks pending.
+
+Phase 4 initial external API: authenticated opt-in localhost satellite snapshots, per-provider tokens and limits, expiration and native rendering. Actual end-to-end Windows client test and published plugin catalog remain pending.
