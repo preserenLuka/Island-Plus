@@ -20,3 +20,5 @@ Priority for the next acceptance cycle:
 4. Resolve observed bugs before adding remaining integrations or distributing a production installer.
 
 Codex Tracker native plugin implemented using sanitized aggregate local status; no private rollout contents exposed. Windows CI and local Codex testing required.
+
+Added portable live connector launcher with explicit config, per-launch scoped tokens, port/readiness checks and process lifecycle. Native plugin-manager supervision remains pending.

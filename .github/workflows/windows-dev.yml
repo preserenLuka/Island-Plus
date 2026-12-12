@@ -58,6 +58,9 @@ jobs:
           cp -R dist/plugin-catalog dev-artifact/plugin-catalog
           mkdir -p dev-artifact/live-connectors/packages dev-artifact/live-connectors/plugins
           cp -R packages/satellite-api packages/live-runtime dev-artifact/live-connectors/packages/
+          mkdir -p dev-artifact/live-connectors/scripts
+          cp scripts/start-live.mjs dev-artifact/live-connectors/scripts/
+          cp scripts/live-launcher.example.json dev-artifact/live-connectors/
           for plugin in plugins/*/live; do
             name="$(basename "$(dirname "$plugin")")"
             mkdir -p "dev-artifact/live-connectors/plugins/$name"
