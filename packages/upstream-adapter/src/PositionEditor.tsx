@@ -1,34 +1,37 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react';
 import {command,useTauriEvent} from '../core/bridge';
 import {setSetting} from '../core/settings';
-import {DEFAULT_POSITION,dragPosition,fitPosition,readPosition,type Position,type Size} from './position.mjs';
+import {dragPosition,fitPosition,readPosition,originalAnchor,type Position,type Size} from './position.mjs';
 const ENABLE='island-plus.freePositionEnabled',POSITION='island-plus.freePosition',REQUEST='island-plus.positionEditRequest',SNAP='island-plus.positionSnap';
 const viewSize=()=>({width:window.innerWidth,height:window.innerHeight});
 export function PositionSettings({values}:{values:Record<string,unknown>}){
  const taskbar=values['island.placement']==='taskbar',enabled=values[ENABLE]===true;
  return <section className="flex flex-col gap-3 p-3 border-t border-white/10">
   <strong>Island Plus free positioning (experimental)</strong>
-  <label className="flex justify-between gap-3">Enable free positioning <input type="checkbox" checked={enabled} disabled={taskbar} onChange={e=>setSetting(ENABLE,e.currentTarget.checked)}/></label>
+  <label className="flex justify-between gap-3">Enable free positioning <input type="checkbox" checked={enabled} disabled={taskbar} onChange={e=>{if(e.currentTarget.checked){setSetting(POSITION,null);setSetting(REQUEST,0);}setSetting(ENABLE,e.currentTarget.checked);}}/></label>
   <label className="flex justify-between gap-3">Snap to edges and center <input type="checkbox" checked={values[SNAP]!==false} disabled={!enabled||taskbar} onChange={e=>setSetting(SNAP,e.currentTarget.checked)}/></label>
-  <div className="flex gap-2"><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(REQUEST,Date.now())}>Edit position on desktop</button><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(POSITION,DEFAULT_POSITION)}>Reset</button><button type="button" className="rounded bg-white/10 p-2" onClick={()=>setSetting(REQUEST,0)}>Cancel edit</button></div>
+  <div className="flex gap-2"><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(REQUEST,Date.now())}>Edit position on desktop</button><button type="button" className="rounded bg-white/10 p-2 disabled:opacity-40" disabled={!enabled||taskbar} onClick={()=>setSetting(POSITION,null)}>Reset</button><button type="button" className="rounded bg-white/10 p-2" onClick={()=>setSetting(REQUEST,0)}>Cancel edit</button></div>
   <small>{taskbar?'Switch to top placement first.':'Drag the actual Island, then click Save or Cancel. Uses the selected monitor; the overlay must be visible. Cross-monitor dragging is not yet supported.'}</small>
  </section>;
 }
-export function usePositionEditor(enabled:boolean,values:Record<string,unknown>){
+export function usePositionEditor(enabled:boolean,values:Record<string,unknown>,edge:number){
  const [viewport,setViewport]=useState(viewSize);
  const [draft,setDraft]=useState<Position|null>(null);
  const lastRequest=useRef(0);
  const dragging=useRef<{pointer:number;dx:number;dy:number;shape:Size}|null>(null);
- const saved=readPosition(values[POSITION]),snap=values[SNAP]!==false;
+ const original=useRef({offset:values['island.returnToCenter']===false?Number(values['island.offset'])||0:0,edge});
+ const originalPosition=()=>originalAnchor(viewport,original.current.offset,original.current.edge);
+ const saved=values[POSITION]==null?originalPosition():readPosition(values[POSITION]),snap=values[SNAP]!==false;
  const request=values[REQUEST];
  useEffect(()=>{const resize=()=>setViewport(viewSize());window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
  useEffect(()=>{
   if(!enabled){setDraft(null);return;}
   if(request===0){setDraft(null);return;}
   if(typeof request!=='number'||request===lastRequest.current||Math.abs(Date.now()-request)>30_000)return;
-  lastRequest.current=request;setDraft(readPosition(values[POSITION]));
+  lastRequest.current=request;setDraft(values[POSITION]==null?originalPosition():readPosition(values[POSITION]));
  },[enabled,request,values]);
  const editing=enabled&&draft!==null;
+ const syncOriginal=(offset:number)=>{if(!enabled)original.current={offset,edge};};
  const finishDrag=()=>{if(dragging.current){dragging.current=null;void command('set_dragging',{dragging:false});}};
  const cancel=()=>{finishDrag();setDraft(null);};
  const save=()=>{finishDrag();if(draft)setSetting(POSITION,draft);setDraft(null);};
@@ -40,7 +43,7 @@ export function usePositionEditor(enabled:boolean,values:Record<string,unknown>)
   window.addEventListener('keydown',keys);
   return()=>window.removeEventListener('keydown',keys);
  });
- useTauriEvent('island://recenter',()=>{if(enabled){cancel();setSetting(POSITION,DEFAULT_POSITION);}});
+ useTauriEvent('island://recenter',()=>{if(enabled){cancel();setSetting(POSITION,null);}});
  const down=(e:PointerEvent<HTMLDivElement>)=>{
   if(!editing||e.button!==0||(e.target as Element).closest('[data-no-drag],button,input,select,textarea'))return;
   e.preventDefault();e.stopPropagation();
@@ -58,7 +61,7 @@ export function usePositionEditor(enabled:boolean,values:Record<string,unknown>)
   e.stopPropagation();finishDrag();
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
  };
- return {enabled,editing,viewport,frame:(shape:Size)=>fitPosition(draft??saved,viewport,shape),down,move,up,save,cancel,reset:()=>setDraft({...DEFAULT_POSITION})};
+ return {enabled,editing,viewport,syncOriginal,frame:(shape:Size)=>fitPosition(draft??saved,viewport,shape),down,move,up,save,cancel,reset:()=>setDraft(originalPosition())};
 }
 export function PositionControls({editor,below,center,viewportWidth}:{editor:ReturnType<typeof usePositionEditor>;below:boolean;center:number;viewportWidth:number}){
  const width=Math.min(220,Math.max(1,viewportWidth-24));
