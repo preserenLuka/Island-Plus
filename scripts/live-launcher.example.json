@@ -1,0 +1,7 @@
+{
+  "exe": "../Island-Plus-Dev.exe",
+  "port": 5199,
+  "providers": {
+    "server-monitor": "server.private.json"
+  }
+}
