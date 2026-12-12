@@ -54,6 +54,16 @@ jobs:
             mkdir -p "dev-artifact/plugins/$name"
             cp -R "$plugin/." "dev-artifact/plugins/$name/"
           done
+          node scripts/package-native-plugins.mjs upstream
+          cp -R dist/plugin-catalog dev-artifact/plugin-catalog
+          mkdir -p dev-artifact/live-connectors/packages dev-artifact/live-connectors/plugins
+          cp -R packages/satellite-api packages/live-runtime dev-artifact/live-connectors/packages/
+          for plugin in plugins/*/live; do
+            name="$(basename "$(dirname "$plugin")")"
+            mkdir -p "dev-artifact/live-connectors/plugins/$name"
+            cp -R "$plugin" "dev-artifact/live-connectors/plugins/$name/live"
+          done
+          cp -R docs dev-artifact/docs
           cp LICENSE NOTICE docs/NATIVE_INTEGRATION.md dev-artifact/
           git -C upstream add -N src src-tauri packages/plugin-sdk
           git -C upstream diff --binary > dev-artifact/upstream.patch
