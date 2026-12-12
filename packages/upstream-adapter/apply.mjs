@@ -119,6 +119,10 @@ await replace("src/components/Island.tsx","const g = bare ? { ...shape, width: 0
 await replace("src/components/Island.tsx","\t// Global shortcut: the page opens (controller) and its input takes the keyboard.","\tfree.syncOriginal(drag.style.x.get(),v.edge);\n\t// Global shortcut: the page opens (controller) and its input takes the keyboard.");
 await replace("src/components/Island.tsx","{!windows && (","{!windows && !floating && (");
 await replace("src/components/Island.tsx","<Surface g={g} big={big} flat={flat} look={look}","<Surface g={g} big={big} flat={flat} look={floating ? {...look,style:'windows'} : look}");
+await replace("src/components/Island.tsx","import { motion } from \"motion/react\";","import { motion, useMotionValueEvent } from \"motion/react\";");
+await replace("src/components/Island.tsx","const dock = useDock();\n\tconst free = usePositionEditor(dock.free === true, plusValues);","const dock = useDock();\n\tconst look = useAppearance();\n\tconst free = usePositionEditor(dock.free === true, plusValues,look.style === 'windows'?8:0);");
+await replace("src/components/Island.tsx","const { mode, primary, secondary, focused } = ctl;\n\tconst look = useAppearance();","const { mode, primary, secondary, focused } = ctl;");
+await replace("src/components/Island.tsx","free.syncOriginal(drag.style.x.get(),v.edge);","free.syncOriginal(drag.style.x.get());\n\tuseMotionValueEvent(drag.style.x,'change',free.syncOriginal);");
 for(const file of ['wire.mjs','wire.d.mts','SatelliteRow.tsx','SatelliteSettings.tsx','position.mjs','position.d.mts','PositionEditor.tsx','GamingProfiles.tsx','preferences.mjs','preferences.d.mts'])await add('src/island-plus/'+file,resolve(here,'src',file));
 await add('src/island-plus/core/index.mjs',resolve(root,'packages/core/index.mjs'));
 await add('src/island-plus/core/index.d.mts',resolve(here,'src/core.d.mts'));
