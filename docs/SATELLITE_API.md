@@ -1,7 +1,31 @@
-# Satellite API v1 (prototype)
-In-process ES module API, not upstream SDK or HTTP. Register provider ID to obtain scoped upsert/remove functions. Activity IDs are unique per provider. Upsert replaces activity, preserves createdAt, updates updatedAt. Fields: id, title, detail, priority 0-100, severity info/warning/critical, optional progress 0-100, optional expiresAt epoch ms, simulated. Disable removes provider activities and rejects new writes. Snapshot prunes expired records and sorts by priority. Subscriptions, snooze, actions, stale detection, rate limits, authentication and transport pending. Do not expose directly over network.
+# Satellite Activity API v1 (experimental)
 
-## Native transport (Island Plus patched host)
-Use existing SDK `island.setView("main", {active:false, satellite:{version:1, activities:[...]}})`. The optional envelope replaces the module's satellite list; empty clears. Max 8 per module, strict activity validation, scoped by registered module identity. Stock host ignores satellite field. The primary slot stays governed by existing active/compact behavior. Native host displays activities only for enabled modules; expiry enforced by renderer. No HTTP transport yet.
+Activity fields: id (lowercase letters/digits/hyphens, 1–64 chars), title (nonblank, up to 100), optional detail (up to 500), priority (0–100, default 50), severity (info/warning/critical), progress (0–100), expiresAt (Unix ms), simulated (true for simulated data). Identity is scoped to the provider/module. All content is declarative text/numbers; no executable actions or HTML. Version 1 is experimental until native acceptance and compatibility tests are complete.
 
-Native UI adds local dismissal and five-minute snooze for a module/activity key. These are display-layer actions only; the provider is not called and suppression clears when its activity is removed or the app restarts. Native hit testing distinguishes satellite controls from primary hover.
+## Portable store
+
+In-process JS, not directly network-exposed. Register provider ID for scoped upsert/remove functions. Upsert replaces activity, preserves createdAt and updates updatedAt. Disable removes provider activities and rejects new writes. Snapshot prunes expired records and sorts by priority. The browser harness uses this implementation.
+
+## Native plugin transport
+
+On the Island Plus patched host, use the existing sandboxed SDK call:
+
+```js
+await island.setView("main", {
+  active: false,
+  satellite: {
+    version: 1,
+    activities: [{ id: "status", title: "Download", progress: 68, simulated: true }]
+  }
+});
+```
+
+The optional envelope replaces the module's satellite list. Empty clears; max eight per module. The host checks frame ownership and module identity, uses strict activity validation, and renders only enabled modules. Stock SDK hosts ignore the extra field; packages needing additional Island Plus provider permissions require the patched host. The primary slot remains governed by upstream active/compact semantics.
+
+## External transport
+
+See EXTERNAL_API.md for authenticated localhost PUT/GET/DELETE snapshot routes, independent tokens, size/rate bounds and TTL. This is separate from unchanged legacy upstream HTTP routes. No external API exposed to the network. The runtime can refresh and clear a snapshot for a provider. No native UI for managing external collector processes yet.
+
+## Presentation
+
+Native activities and external snapshots are merged, sorted and fitted independently of the primary slot. Native UI adds local dismissal and five-minute snooze for a scoped key; these are in-memory display controls, do not call the provider, and reset when the activity disappears or host restarts. Profile filtering and appearance settings do not mutate provider data. No provider-defined action callback, subscription contract for external clients or permanent dismissal is guaranteed.
