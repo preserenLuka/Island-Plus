@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react';
 import {command,useTauriEvent} from '../core/bridge';
 import {setSetting} from '../core/settings';
-import {DEFAULT_POSITION,dragPosition,fitPosition,readPosition,originalAnchor,type Position,type Size} from './position.mjs';
+import {dragPosition,fitPosition,readPosition,originalAnchor,type Position,type Size} from './position.mjs';
 const ENABLE='island-plus.freePositionEnabled',POSITION='island-plus.freePosition',REQUEST='island-plus.positionEditRequest',SNAP='island-plus.positionSnap';
 const viewSize=()=>({width:window.innerWidth,height:window.innerHeight});
 export function PositionSettings({values}:{values:Record<string,unknown>}){
@@ -14,24 +14,24 @@ export function PositionSettings({values}:{values:Record<string,unknown>}){
   <small>{taskbar?'Switch to top placement first.':'Drag the actual Island, then click Save or Cancel. Uses the selected monitor; the overlay must be visible. Cross-monitor dragging is not yet supported.'}</small>
  </section>;
 }
-export function usePositionEditor(enabled:boolean,values:Record<string,unknown>){
+export function usePositionEditor(enabled:boolean,values:Record<string,unknown>,edge:number){
  const [viewport,setViewport]=useState(viewSize);
  const [draft,setDraft]=useState<Position|null>(null);
  const lastRequest=useRef(0);
  const dragging=useRef<{pointer:number;dx:number;dy:number;shape:Size}|null>(null);
- const original=useRef(DEFAULT_POSITION);
- const currentOriginal=useRef(DEFAULT_POSITION);
- const saved=values[POSITION]==null?original.current:readPosition(values[POSITION]),snap=values[SNAP]!==false;
+ const original=useRef({offset:values['island.returnToCenter']===false?Number(values['island.offset'])||0:0,edge});
+ const originalPosition=()=>originalAnchor(viewport,original.current.offset,original.current.edge);
+ const saved=values[POSITION]==null?originalPosition():readPosition(values[POSITION]),snap=values[SNAP]!==false;
  const request=values[REQUEST];
  useEffect(()=>{const resize=()=>setViewport(viewSize());window.addEventListener('resize',resize);return()=>window.removeEventListener('resize',resize);},[]);
  useEffect(()=>{
   if(!enabled){setDraft(null);return;}
   if(request===0){setDraft(null);return;}
   if(typeof request!=='number'||request===lastRequest.current||Math.abs(Date.now()-request)>30_000)return;
-  lastRequest.current=request;setDraft(values[POSITION]==null?original.current:readPosition(values[POSITION]));
+  lastRequest.current=request;setDraft(values[POSITION]==null?originalPosition():readPosition(values[POSITION]));
  },[enabled,request,values]);
  const editing=enabled&&draft!==null;
- const syncOriginal=(offset:number,edge:number)=>{currentOriginal.current=originalAnchor(viewSize(),offset,edge);if(!enabled)original.current=currentOriginal.current;};
+ const syncOriginal=(offset:number)=>{if(!enabled)original.current={offset,edge};};
  const finishDrag=()=>{if(dragging.current){dragging.current=null;void command('set_dragging',{dragging:false});}};
  const cancel=()=>{finishDrag();setDraft(null);};
  const save=()=>{finishDrag();if(draft)setSetting(POSITION,draft);setDraft(null);};
@@ -61,7 +61,7 @@ export function usePositionEditor(enabled:boolean,values:Record<string,unknown>)
   e.stopPropagation();finishDrag();
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
  };
- return {enabled,editing,viewport,syncOriginal,frame:(shape:Size)=>fitPosition(draft??saved,viewport,shape),down,move,up,save,cancel,reset:()=>setDraft({...original.current})};
+ return {enabled,editing,viewport,syncOriginal,frame:(shape:Size)=>fitPosition(draft??saved,viewport,shape),down,move,up,save,cancel,reset:()=>setDraft(originalPosition())};
 }
 export function PositionControls({editor,below,center,viewportWidth}:{editor:ReturnType<typeof usePositionEditor>;below:boolean;center:number;viewportWidth:number}){
  const width=Math.min(220,Math.max(1,viewportWidth-24));
