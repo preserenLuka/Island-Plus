@@ -1,13 +1,26 @@
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const ids=['server-monitor','download-tracker','peripheral-battery','performance','bluetooth-battery'];
+const ids=['server-monitor','download-tracker','peripheral-battery','performance','bluetooth-battery','codex-tracker'];
 const requested=process.argv[2]?[process.argv[2]]:ids;
 for(const id of requested){
  if(!ids.includes(id))throw Error('Unknown plugin: '+id);
  const dir=resolve(root,'plugins',id),out=resolve(dir,'dist');
  const manifest=JSON.parse(await readFile(resolve(dir,'manifest.json'),'utf8'));
  const config=JSON.parse(await readFile(resolve(dir,'config.json'),'utf8'));
+ if(id==='codex-tracker'){
+  await rm(out,{recursive:true,force:true});await mkdir(resolve(out,'locales'),{recursive:true});
+  const provider='island-plus-codex-status';
+  const native={id:'island-plus-codex-tracker',version:manifest.version,sdk:'1.0',name:'meta.name',description:'meta.description',author:'Island Plus',homepage:'https://github.com/preserenLuka/Island-Plus',background:'background.js',persistent:false,modules:[{id:'main',title:'module.title',panel:'panel.html',size:{width:560,height:180}}],settings:[{key:'enabled',type:'boolean',label:'settings.enabled',default:config.enabled},{key:'show-working',type:'boolean',label:'settings.working',default:config.showWorking},{key:'show-done',type:'boolean',label:'settings.done',default:config.showDone},{key:'show-limits',type:'boolean',label:'settings.limits',default:config.showLimits},{key:'warning-at',type:'number',label:'settings.warning',default:config.warningAt,min:0,max:100,step:1},{key:'critical-at',type:'number',label:'settings.critical',default:config.criticalAt,min:0,max:100,step:1}],permissions:['provider:'+provider]};
+  await writeFile(resolve(out,'plugin.json'),JSON.stringify(native,null,2));
+  await writeFile(resolve(out,'locales/en.json'),JSON.stringify({'meta.name':'Codex Tracker (live)','meta.description':'Local Codex working sessions, completion and rate-limit warnings.','module.title':'Codex Tracker','settings.enabled':'Show Codex activities','settings.working':'Working sessions','settings.done':'Recent completion','settings.limits':'Rate-limit warnings','settings.warning':'Warning usage (%)','settings.critical':'Critical usage (%)'},null,2));
+  await writeFile(resolve(out,'activities.mjs'),await readFile(resolve(dir,'src/activities.mjs'),'utf8'));
+  const settings='const settings=()=>({enabled:island.settings.get("enabled"),showWorking:island.settings.get("show-working"),showDone:island.settings.get("show-done"),showLimits:island.settings.get("show-limits"),warningAt:island.settings.get("warning-at"),criticalAt:island.settings.get("critical-at")});';
+  await writeFile(resolve(out,'background.js'),'import {codexActivities} from "./activities.mjs";\nawait island.ready;\n'+settings+'\nasync function render(){let activities=[];try{activities=codexActivities(await island.providers.get("island-plus-codex-status"),settings());}catch(e){console.warn("Codex status unavailable");}await island.setView("main",{active:false,satellite:{version:1,activities}});}\nconst alarms=await island.alarms.list();if(!alarms.some(a=>a.name==="refresh"&&a.every===30))await island.alarms.create("refresh",{every:30});island.onAlarm(name=>{if(name==="refresh")void render();});island.settings.subscribe(()=>{void render();});await render();\n');
+  await writeFile(resolve(out,'panel.html'),'<!doctype html><html lang="en"><meta charset="utf-8"><h2>Codex Tracker</h2><p id="status"></p><script type="module" src="panel.js"></script></html>');
+  await writeFile(resolve(out,'panel.js'),'import {codexActivities} from "./activities.mjs";\nawait island.ready;\nfunction render(state){const list=codexActivities(state,{enabled:true,warningAt:0,criticalAt:95});document.getElementById("status").textContent=state?.available?(list.length?list.map(a=>a.title).join(" · "):"No active local Codex sessions or recent limits"):"No local Codex data available";}\nrender(await island.providers.get("island-plus-codex-status"));island.providers.subscribe("island-plus-codex-status",render);\n');
+  console.log('Built '+native.id+' → '+out);continue;
+ }
  if(id==='bluetooth-battery'){
   await rm(out,{recursive:true,force:true});await mkdir(resolve(out,'locales'),{recursive:true});
   const provider='island-plus-bluetooth-battery';
