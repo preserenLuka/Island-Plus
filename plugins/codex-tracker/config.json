@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "showWorking": true,
+  "showDone": true,
+  "showLimits": true,
+  "warningAt": 80,
+  "criticalAt": 95
+}

@@ -13,3 +13,6 @@ No real-device or live service end-to-end testing is claimed. Unit tests use exp
 
 ## Native Bluetooth Battery plugin
 A fifth, independent native plugin reuses the upstream paired classic Bluetooth audio watcher and exposes only bounded, recently verified battery readings through an explicitly granted new provider permission. It does not expose raw Bluetooth device IDs. The plugin uses 30-second on-demand alarms and requires no separate process or external API token. This supports compatible Bluetooth headsets/earbuds, not every wireless peripheral; proprietary USB devices remain unsupported. Windows hardware testing pending.
+
+## Native Codex Tracker
+Uses upstream's existing local Codex scanner, publishes aggregate active count, completion time and rate-limit usage through a separate narrow permission. No prompt, response, path, session identity or credentials exposed. Settings and alarms are independent. Local sessions only; actual acceptance pending.
