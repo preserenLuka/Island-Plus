@@ -24,6 +24,9 @@ Requires Node.js 20+. Run `npm test` and `npm run dev` for the simulated browser
 - [Live providers](docs/LIVE_PROVIDERS.md)
 - [Position editor](docs/POSITION_EDITOR.md)
 - [Gaming profiles](docs/GAMING_PROFILES.md)
-- [Roadmap](docs/ROADMAP.md)
+- [Roadmap](ROADMAP.md)
+- [Complete project specification](PROJECT_SPEC.md)
+- [Codex handover and local development](HANDOVER.md)
+- [Agent instructions](AGENTS.md)
 
 Voxora and YouTube Music Autoplay remain separate external projects. Existing third-party plugins keep their upstream compatibility path. No marketplace source is published yet.
